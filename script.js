@@ -2,7 +2,9 @@ const CODE = "2309";
 const WORD = "UNDER";
 const ITEMS = {
     brassKey: "brass key",
-    silverKey: "silver key"
+    silverKey: "silver key",
+    torch: "flashlight",
+    halfA: "torn half (left)"
 };
 
 const ROOMS = [
@@ -20,6 +22,21 @@ const ROOMS = [
             {id:"key", label:"key", art:"key",x:36,y:86,w:8,h:9},
             {id:"rug",label:"rug",art:"rug",x:32,y:94,w:24,h:13},
             {id:"vial",label:"green vial",art:"vial",x:80,y:39,w:7,h:11}
+        ]
+    },
+    {
+        name: "Living Room",
+        wall: "rosybrown",
+        floor: "sienna",
+        windowX: 17,
+
+        spots:[
+            {id:"painting", label:"painting", art:"painting", x:36, y:10, w:28, h:32},
+            {id:"cabinet", label:"cabinet", art:"cabinet", x:72, y:32, w:20, h:50},
+            {id:"table", label:"coffee table", art:"table",x:18,y:68,w:36,h:24},
+            {id:"torch", label:"flashlight", art:"torch", x:29,y:61,w:15,h:8},
+            {id:"teacup", label:"teacup",art:"cup",x:45,y:60,w:8,h:9},
+            {id:"chair",label:"armchair",art:"chair",x:2,y:56,w:14,h:30}
         ]
     }
 ];
@@ -91,12 +108,37 @@ function handleSpotClick(id){
         say("Wow you picked it up, don't you think that they hid it for some reason? Fine, you can use it somewhere with a BRASS LOCK.");
     } else if(id === "vial"){
         showClue("cipher", "Label on the vial", "Oh the poison she got kill- AHEM killed herself with... \nShelf 8-3-0-5\n\n Pepermint-y!");
+    } else if(id==="painting"){
+        state.flags.paintingSeen=true;
+        showClue("photo","torn photo behind the frame","Mrs. Smith and her husband. Why is her husband's face torn away..\n\n On the back: "+ CODE[0]);
+    } else if(id==="cabinet"){
+        if(!state.flags.cabinetOpen){
+            if(!tryUnlock("cabinetOpen", "silverKey", "Locked, you tryna see what's in this cabinet too?? hint: SILVER KEYHOLEEE", "open sesame! the cabinet reveals gold! (no it doesn't, didn't you sell the silver key??? low IQ moment.)")){
+                return;
+            }
+        }
+        showClue("cipher","scratched inside the door...", "SECOND!! " +CODE[1]+"\n\nWhen words hide step each letter back by one...(so mysterious idek what i meant there)");
+    }else if(id==="table"){
+        say("Coffe table with stains of tea...it's strawberry tea right...?")
+    }else if(id==="torch"){
+        pickUp("torch");
+        say("wow look at this genius, found a way to see in a perfectly lit room...(congrats on the flashlight SO HARD TO FIND.)");
+    }else if(id==="teacup"){
+        showClue("","under the saucer...","the doctor did it! code 1-1-8-2.\n\nThe ink is still wet...are we believing this..?");
+    }else if(id==="chair"){
+        if(state.flags.got_halfA){
+            say("bro you already took everything there was, only crumbs left under the cushion...");
+        }else{
+            pickUp("halfA");
+            say("under the cushion...half of a letter...take it!")
+        }
     }
 }
 
 function isVisible(id){
     if (id==="key") return state.flags.rugMoved && !state.flags.got_brassKey;
     return true;
+    if(id==="torch") return !state.flags.got_torch;
 }
 
 function render(){
@@ -160,7 +202,7 @@ function render(){
         buttons.style.width= spot.w + "%";
         buttons.style.height= spot.h+ "%";
 
-        if(spot.id === "drawer" && state.flags.drawerOpen){
+        if((spot.id === "drawer" && state.flags.drawerOpen)||(spot.id==="cabinet" && state.flags.cabinetOpen)){
             buttons.classList.add("open");
         }
 
