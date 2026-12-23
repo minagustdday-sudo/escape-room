@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>The Smith's</title>
+        <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="art.css">
+    </head>
+    <body>
+        <main id="game">
+            <header>
+                <div>
+                    <h1>The Smith's</h1>
+                    <h2 id="roomName">The Study</h2>
+                </div>
+                <div class="headerButtons">
+                    <button id="hints">Hint</button>
+                    <button id="reset">Reset</button>
+                </div>
+            </header>
+            <section id="room">
+                <nav id="tabs"></nav>
+                <div id="scene"></div>
+            </section>
+            <p id="message">Wake up... oh where are you? you don't know? righttt rightt, well you're at the Smith's house, murder happened search up!</p>
+            <footer id="inventory">
+                <strong>inventory</strong>
+                <span>Empty</span>
+            </footer>
+        </main>
+
+        <dialog id="clue">
+            <h3 id="clueTitle"></h3>
+            <div id="paper"></div>
+            <button id="closeClue">Put it back</button>
+        </dialog>
+
+    <script src="script.js"></script>
+    </body>
+</html>
