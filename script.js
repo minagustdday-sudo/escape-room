@@ -38,6 +38,18 @@ const ROOMS = [
             {id:"teacup", label:"teacup",art:"cup",x:45,y:60,w:8,h:9},
             {id:"chair",label:"armchair",art:"chair",x:2,y:56,w:14,h:30}
         ]
+    },
+    {
+        name:"Exit Hallway",
+        wall: "slategrey",
+        floor: "dimgray",
+        windowX: 10,
+        
+        spots: [
+            {id:"corner", label:"Dark corner", art:"corner", x:0, y:45,w:30,h:55},
+            {id:"panel",label:"keypad",art:"panel",x:68,y:40,w:10,h:22},
+            {id:"door",label:"Exit Door", art:"door",x:39,y:14,w:25,h:70}
+        ]
     }
 ];
 
@@ -132,8 +144,31 @@ function handleSpotClick(id){
             pickUp("halfA");
             say("under the cushion...half of a letter...take it!")
         }
+    }else if(id==="corner"){
+        if(state.flags.cornerLit){
+            say("You have litten up the sacred words of chalk. DUNNN DUNNNN DUUUUNNNN"+ CODE[2]);
+        }else{
+            tryUnlock("cornerLit","torch","it's so dark in here I can't see even though I have my glasses on..", "You have litten up the sacred words of chalk. DUNNN DUNNNN DUUUUNNNN"+CODE[2]+".");
+        }
+    }else if(id==="panel"){
+            if(state.flags.unlocked){
+                say("unlocked.green!");
+            }else{
+                state.entry = "";
+                $("feedback").textContent= "Enter 4 Digits.";
+                $("display").textContent = "----";
+                $("keypad").showModal();
+            }
+        }else if(id==="door"){
+            if(!state.flags.unlocked){
+                say("the door is closed dont you see the goddamn keypad...WHAT ARE YOU WAITING FOR WRITE THE CODE!");
+            }else{
+                $("win").showModal();
+            }
+        }
     }
-}
+
+
 
 function isVisible(id){
     if (id==="key") return state.flags.rugMoved && !state.flags.got_brassKey;
@@ -203,10 +238,14 @@ function render(){
         buttons.style.width= spot.w + "%";
         buttons.style.height= spot.h+ "%";
 
-        if((spot.id === "drawer" && state.flags.drawerOpen)||(spot.id==="cabinet" && state.flags.cabinetOpen)){
+        if((spot.id === "drawer" && state.flags.drawerOpen)||(spot.id==="cabinet" && state.flags.cabinetOpen)|| (spot.id==="door"&& state.flags.unlocked)){
             buttons.classList.add("open");
         }
 
+        if(spot.id==="corner"&& state.flags.cornerLit){
+            buttons.classList.add("lit");
+            buttons.textContent = CODE[2];
+        }
         buttons.onclick = function(){
             handleSpotClick(spot.id);
             render();
@@ -234,4 +273,39 @@ for(let j=0; j<state.inventory.length; j++){
 }
 
 $("closeClue").onclick=function() {$("clue").close();};
+
+function drawKeypad(){
+    const keys=["1","2","3","4","5","6","7","8","9","Clear","0","Submit"];
+    $("keys").innerHTML="";
+    for(let i = 0; i< keys.length; i++){
+        const key= keys[i];
+        const button= document.createElement("button");
+        button.textContent=key;
+        button.onclick=function(){
+            if(key==="Clear"){
+                state.entry="";
+                $("feedback").textContent="Cleared.";
+            }else if(key==="Submit"){
+                if(state.entry===CODE){
+                state.flags.unlocked=true;
+                $("keypad").close();
+                say("you're righttt how'd u guess thattt. u unlocked it!");
+                render();
+            }else{
+                $("feedback").textContent="BEEP WRONGGGG. try again bruh";
+                state.entry="";
+            }
+        }else if(state.entry.length < 4){
+            state.entry += key;
+        }
+        $("display").textContent = state.entry.padEnd(4, "-");
+        };
+        $("keys").appendChild(button);
+    }
+}
+$("closeKeypad").onclick = function(){
+    $("keypad").close();
+};
+drawKeypad();
+
 render();

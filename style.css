@@ -168,3 +168,25 @@ dialog{
 dialog::backdrop{
     background-color: rgba(0,0,0,0.7);
 }
+
+#display{
+    display:block;
+    margin: 12px 0 6px;
+    padding: 8px;
+    background-color: black;
+    color: wheat;
+    font-size: 32px;
+    letter-spacing: 8px;
+}
+
+#feedback{
+    min-height: 24px;
+    margin-bottom: 8px;
+}
+
+#keys{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 10px 0;
+}

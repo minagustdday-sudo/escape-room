@@ -186,3 +186,29 @@ to{ opacity:1;}
     border-radius: 35% 35% 6px 6px;
     box-shadow: inset 0 -18px 0 rgba(0, 0, 0, 0.45), 4px 8px 14px rgba(0, 0, 0, 0.5);
 }
+
+.corner{
+    background-color: rgba(0, 0, 0, 0.55);
+    border:none;
+    border-radius: 0 40px 0 0;
+}
+
+.corner.lit{
+    background-color:rgba(255, 239,179, 0.55);
+    font-size: 48px;
+    color: black;
+    align-items: center;
+}
+
+.panel{
+    background-color:darkslategrey;
+    border: 4px solid black;
+    border-top: 8px solid firebrick;
+}
+
+.door{
+    background-color: saddlebrown;
+    border: 10px solid black;
+    border-bottom: none;
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.6);
+}
