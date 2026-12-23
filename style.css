@@ -1,0 +1,170 @@
+*{
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body{
+    background-color:dimgray;
+    background-image: linear-gradient(darkslategray, black);
+    color: oldlace;
+    font-family: "Courier Prime", "Courier New", monospace;
+    padding: 16px;
+    min-height: 100vh;
+}
+
+button{
+    font-family:inherit;
+    font-size: 15px;
+    cursor: pointer;
+    background-color: sienna;
+    color: oldlace;
+    border: 2px solid tan;
+    border-radius: 4px;
+    padding: 8px 14px;
+    box-shadow: 2px 3px 0 rgba(0,0,0,0.7);
+}
+
+button:hover{
+    background-color: peru;
+}
+
+button:active{
+    transform:translateY(1px);
+    box-shadow:1px 1px 0 rgba(0,0,0,0.7);
+}
+
+#game{
+    display: grid;
+    grid-template-areas:
+    "header"
+    "room"
+    "message"
+    "inventory";
+    gap:12px;
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+header{
+    grid-area:header;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+h1{
+    font-family: "Playfair Display", Georgia, serif;
+    font-size:27px;
+    color: wheat;
+}
+
+h2{
+    font-size:16px;
+    font-weight: normal;
+    color: lightgrey;
+}
+
+.headerButtons{
+    display:flex;
+    gap:8px;
+}
+
+#room{
+    grid-area: room;
+}
+
+#tabs{
+    display: flex;
+    gap: 6px;
+    margin-bottom:8px;
+}
+
+#tabs button{
+    flex:1;
+}
+
+#tabs button:active{
+    background-color: darkseagreen;
+    color: black;
+    font-weight:bold;
+}
+
+#scene {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+    border: 8px solid saddlebrown;
+    box-shadow: inset 0 0 35px rgba(0,0,0,0.7), 0 10px 20px rgba(0,0,0,0.5);
+    overflow: hidden;
+}
+
+.spot{
+    position:absolute;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 4px;
+    font-size: 13px;
+    color: transparent;
+    border: 2px solid black;
+    box-shadow: none;
+}
+
+.spot:hover{
+    color:lightyellow;
+    text-shadow: 0 1px 4px black;
+    outline: 2px dashed khaki;
+}
+
+.spot.open{
+    outline: 2px solid darkseagreen;
+}
+
+#message {
+    grid-area: message;
+    min-height: 64px;
+    padding: 14px;
+    background-color: antiquewhite;
+    color: black;
+    border: 2px solid tan;
+    border-radius: 4px;
+    line-height: 1.5;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35)
+}
+
+#inventory{
+    grid-area: inventory;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 66px;
+    padding: 10px;
+    border: 2px solid tan;
+    border-radius: 4px;
+    background-color: rgba(0,0,0,0.45);
+}
+
+#inventory button.selected{
+    background-color: darkseagreen;
+    color: black;
+    font-weight: bold;
+}
+
+dialog{
+    margin: auto;
+    width: 300px;
+    padding: 20px;
+    text-align: center;
+    background-color: darkslategray;
+    color: oldlace;
+    border: 3px solid tan;
+    border-radius: 6px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.7);
+}
+
+dialog::backdrop{
+    background-color: rgba(0,0,0,0.7);
+}

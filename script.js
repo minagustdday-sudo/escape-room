@@ -1,0 +1,193 @@
+const CODE = "2309";
+const WORD = "UNDER";
+const ITEMS = {
+    brassKey: "brass key",
+    silverKey: "silver key"
+};
+
+const ROOMS = [
+    {
+        name: "Study",
+        wall: "darkslategrey",
+        floor: "saddlebrown",
+        windowX: 39,
+
+        spots: [
+            {id: "shelf", label: "bookshelf", art: "shelf", x:6, y:12, w:24, h:66 },
+            {id: "note", label:"note", art:"note",x: 13, y:34, w:10, h:14},
+            {id:"desk", label: "desk", art: "desk", x:56, y:50, w:36, h:34},
+            {id: "drawer",label:"drawer",art:"drawer", x:64,y:59,w:20,h:14},
+            {id:"key", label:"key", art:"key",x:36,y:86,w:8,h:9},
+            {id:"rug",label:"rug",art:"rug",x:32,y:94,w:24,h:13},
+            {id:"vial",label:"green vial",art:"vial",x:80,y:39,w:7,h:11}
+        ]
+    }
+];
+
+let state= {room:0, inventory: [], selected: null, entry:"",flags: {} };
+let lastRoom=null;
+
+function $(id){
+    return document.getElementById(id);
+}
+
+function say(text){
+    $("message").textContent = text;
+}
+
+function showClue(style, title, text){
+    $("clueTitle").textContent=title;
+    $("paper").className=style;
+    $("paper").textContent=text;
+    $("clue").showModal();
+}
+
+function pickUp(item){
+    state.inventory.push(item);
+    state.flags["got_"+item] = true;
+}
+
+function consume(item){
+    state.inventory = state.inventory.filter(function(i){
+        return i !== item;
+    });
+    state.selected = null;
+}
+
+function tryUnlock(flag, needItem, lockedText, successText){
+    if(state.selected !== neededItem){
+        say(state.selected ? "Uh oh, wrong place wrong time ;)" : lockedText);
+        return false;
+    }
+    consume(neededItem);
+    state.flags[flag]=true;
+    say(successText);
+    return true;
+}
+
+function handleSpotClick(id){
+    if(id===shelf){
+        say("*Cough cough* It's a bit dusty in here, despite that i can spot a folded note! Pick it up!");
+    }else if(id === "note"){
+        state.flags.noteRead = true;
+        showClue("", "I'm so sorry everyone", "I couldn't take it anymore...","I gave it all an END" + CODE[3] + "\n\n -Emily Smith");
+    }else if(id==desk){
+        say("I wouldn't like to carry this one, seems heavy. Woah it's rumbling down there, is that a drawer?? hmm brass lock...");
+    }else if(id==="drawer"){
+        if(state.flags.drawerOpen){
+            say("You took everything, it's now empty (the greed they talk abt in the Bible ahh)");
+        }else if(tryUnlock("drawerOpen", "brassKey", "it's locked you dummy, dont you see the brass lock??","Swoosh, wow you opened it, sneaky sneaky. Now sell the silver key the prices for silver went up!")){
+            pickUp("silverKey");
+        }
+    }else if(id === "rug"){
+        if(state.flags.rugMoved){
+            say("So caring, you can't put it back to place, nice try tho sweetheart <3");
+        }else{
+            state.flags.rugMoved = true;
+            say("after trying to look for cockroaches under the rug- oh wait, thats a brass key!")
+        }
+    }else if(id==="key"){
+        pickUp("brassKey");
+        say("Wow you picked it up, don't you think that they hid it for some reason? Fine, you can use it somewhere with a BRASS LOCK.");
+    } else if(id === "vial"){
+        showClue("cipher", "Label on the vial", "Oh the poison she got kill- AHEM killed herself with... \nShelf 8-3-0-5\n\n Pepermint-y!");
+    }
+}
+
+function isVisible(id){
+    if (id==="key") return state.flags.rugMoved && !state.flags.got_brassKey;
+    return true;
+}
+
+function render(){
+    const room = ROOMS[state.room];
+    $("roomName").textContent = room.name;
+    $("tabs").innerHTML = "";
+    for(let i=0; i<ROOMS.length; i++){
+        const tab= document.createElement("button");
+        tab.textContent = ROOMS[i].name;
+        if(i === state.room) tab.className = "active";
+        tab.onclick = function() {
+            state.room = i;
+            say("you have entered... the" + ROOMS[i].name.toLowerCase()+"!");
+            render();
+        };
+        $("tabs").appendChild(tab);
+    }
+
+    const scene = $("scene");
+    scene.style.background="linear-gradient(" + room.wall + " 75%, "+ room.floor +" 75%)";
+    scene.innerHTML = "";
+
+    const floor = document.createElement("div");
+    floor.className = "decor floor";
+    scene.appendChild(floor);
+
+    const win= document.createElement("div");
+    win.className = "decor window";
+    win.style.left = room.windowX + "%";
+    scene.appendChild(win);
+
+    const lamp= document.createElement("div");
+    lamp.className = "decor lamp";
+    scene.appendChild(lamp);
+
+    for(let d=0; d<12; d++){
+        const dust = document.createElement("div");
+        dust.className = "decor dust";
+        dust.style.left= ((d*29)% 95) + "%";
+        dust.style.top= (20+(d*37)% 70) +"%";
+        dust.style.animationDelay= "-" + (d * 0.7) + "s";
+        scene.appendChild(dust);
+    }
+ 
+    if(lastRoom !== state.room){
+        scene.classList.remove("fade");
+        lastRoom = state.room;
+    }
+
+    for(let s=0; s<room.spots.length; s++){
+        const spot = room.spots[s];
+        if(!isVisible(spot.id)) continue;
+        
+        const buttons = document.createElement("button");
+        buttons.className= "spot "+ spot.art;
+        buttons.textContent = spot.label;
+        
+        const xPos = (spot.id==="rug" && state.flags.rugMoved) ? 46 : spot.x;
+        buttons.style.left= xPos + "%";
+        buttons.style.top= spot.y + "%";
+        buttons.style.width= spot.w + "%";
+        buttons.style.height= spot.h+ "%";
+
+        if(spot.id === "drawer" && state.flags.drawerOpen){
+            buttons.classList.add("open");
+        }
+
+        buttons.onclick = function(){
+            handleSpotClick(spot.id);
+            render();
+        };
+        scene.appendChild(buttons);
+    }
+
+const bar = $("inventory");
+bar.innerHTML = "<strong>Inventory</strong>";
+if(state.inventory.length === 0){
+    bar.append("Empty");
+}
+for(let j=0; j<state.inventory.length; j++){
+    const item = state.inventory[j];
+    const itemButton = document.createElement("button");
+    itemButton.textContent = ITEMS[item];
+    if(state.selected === item) itemButton.className = "selected";
+    itemButton.onclick=function(){
+        state.selected=(state.selected===item) ? null : item;
+        say(state.selected ? ITEMS[item] + "selected. Click to use it." : "Item put away...");
+    };
+    bar.appendChild(itemButton);
+    }
+}
+
+$("closeClue").onclick=function() {$("clue").close();};
+render();
