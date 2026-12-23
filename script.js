@@ -20,7 +20,7 @@ const ROOMS = [
             {id:"desk", label: "desk", art: "desk", x:56, y:50, w:36, h:34},
             {id: "drawer",label:"drawer",art:"drawer", x:64,y:59,w:20,h:14},
             {id:"key", label:"key", art:"key",x:36,y:86,w:8,h:9},
-            {id:"rug",label:"rug",art:"rug",x:32,y:94,w:24,h:13},
+            {id:"rug",label:"rug",art:"rug",x:32,y:84,w:24,h:13},
             {id:"vial",label:"green vial",art:"vial",x:80,y:39,w:7,h:11}
         ]
     },
@@ -71,7 +71,7 @@ function consume(item){
     state.selected = null;
 }
 
-function tryUnlock(flag, needItem, lockedText, successText){
+function tryUnlock(flag, neededItem, lockedText, successText){
     if(state.selected !== neededItem){
         say(state.selected ? "Uh oh, wrong place wrong time ;)" : lockedText);
         return false;
@@ -83,12 +83,12 @@ function tryUnlock(flag, needItem, lockedText, successText){
 }
 
 function handleSpotClick(id){
-    if(id===shelf){
+    if(id==="shelf"){
         say("*Cough cough* It's a bit dusty in here, despite that i can spot a folded note! Pick it up!");
     }else if(id === "note"){
         state.flags.noteRead = true;
-        showClue("", "I'm so sorry everyone", "I couldn't take it anymore...","I gave it all an END" + CODE[3] + "\n\n -Emily Smith");
-    }else if(id==desk){
+        showClue("", "I'm so sorry everyone", "I couldn't take it anymore...I gave it all an END" + CODE[3] + "\n\n -Emily Smith");
+    }else if(id==="desk"){
         say("I wouldn't like to carry this one, seems heavy. Woah it's rumbling down there, is that a drawer?? hmm brass lock...");
     }else if(id==="drawer"){
         if(state.flags.drawerOpen){
@@ -137,8 +137,9 @@ function handleSpotClick(id){
 
 function isVisible(id){
     if (id==="key") return state.flags.rugMoved && !state.flags.got_brassKey;
-    return true;
     if(id==="torch") return !state.flags.got_torch;
+    return true;
+    
 }
 
 function render(){
@@ -226,6 +227,7 @@ for(let j=0; j<state.inventory.length; j++){
     itemButton.onclick=function(){
         state.selected=(state.selected===item) ? null : item;
         say(state.selected ? ITEMS[item] + "selected. Click to use it." : "Item put away...");
+        render();
     };
     bar.appendChild(itemButton);
     }

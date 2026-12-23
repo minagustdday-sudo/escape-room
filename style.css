@@ -86,7 +86,7 @@ h2{
     flex:1;
 }
 
-#tabs button:active{
+#tabs button.active{
     background-color: darkseagreen;
     color: black;
     font-weight:bold;
@@ -132,7 +132,7 @@ h2{
     border: 2px solid tan;
     border-radius: 4px;
     line-height: 1.5;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.35)
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
 }
 
 #inventory{

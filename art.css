@@ -91,9 +91,16 @@ to{ opacity:1;}
     box-shadow: inset 0 0 0 2px tan;
 }
 
+.drawer{
+    background-color:sienna;
+    border: 2px solid black;
+    border-bottom:4px solid saddlebrown;
+    box-shadow: inset 0 0 0 2px tan;
+}
+
 .rug{
     background-color: brown;
-    border: 5pc double gold;
+    border: 5px double gold;
     border-radius: 6px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
 }
@@ -135,7 +142,7 @@ to{ opacity:1;}
     border: 10px solid oldlace;
 }
 
-#paper.ciper{
+#paper.cipher{
     background-color: wheat;
 }
 
