@@ -141,10 +141,8 @@ function handleSpotClick(id){
         state.flags.paintingSeen=true;
         showClue("photo","torn photo behind the frame","Mrs. Smith and her husband. Why is her husband's face torn away..\n\n On the back: "+ CODE[0]);
     } else if(id==="cabinet"){
-        if(!state.flags.cabinetOpen){
-            if(!tryUnlock("cabinetOpen", "silverKey", "Locked, you tryna see what's in this cabinet too?? hint: SILVER KEYHOLEEE", "open sesame! the cabinet reveals gold! (no it doesn't, didn't you sell the silver key??? low IQ moment.)")){
-                return;
-            }
+        if(!state.flags.cabinetOpen && !tryUnlock("cabinetOpen", "brassKey", "Locked, you tryna see what's in this cabinet?? hint: BRASS KEYHOLEEE", "open sesame! the cabinet reveals a silver key!")){
+           return;
         }
         showClue("cipher","scratched inside the door...", "SECOND!! " +CODE[1]+"\n\nWhen words hide step each letter back by one...(so mysterious idek what i meant there)");
     }else if(id==="table"){
@@ -251,9 +249,9 @@ function render(){
     for(let d=0; d<12; d++){
         const dust = document.createElement("div");
         dust.className = "decor dust";
-        dust.style.left= ((d*29)% 95) + "%";
-        dust.style.top= (20+(d*37)% 70) +"%";
-        dust.style.animationDelay= "-" + (d * 0.7) + "s";
+        dust.style.left= Math.floor(Math.random()*95) + "%";
+        dust.style.top= (20 + Math.floor(Math.random()*70)) + "%";
+        dust.style.animationDelay= "-" + (Math.random()*8).toFixed(1) + "s";
         scene.appendChild(dust);
     }
  
@@ -287,10 +285,10 @@ function render(){
         scene.appendChild(buttons);
     }
 
-const bar = $("inventory");
-bar.innerHTML = "<strong>Inventory</strong>";
+const inventory = $("inventory");
+inventory.innerHTML = "<strong>Inventory</strong>";
 if(state.inventory.length === 0){
-    bar.append("Empty");
+    inventory.append("Empty");
 }
 for(let j=0; j<state.inventory.length; j++){
     const item = state.inventory[j];
@@ -314,7 +312,7 @@ for(let j=0; j<state.inventory.length; j++){
        }
        render();
     };
-    bar.appendChild(itemButton);
+    inventory.appendChild(itemButton);
     }
 }
 
