@@ -1,2 +1,13 @@
-I'm making a mystery escape room-ish web game that is highly based on javascript and clicking on stuff :> The mystery happens in more than 1 room, but it all beginns at the study...
-In the house of the Smith's you get to discover the murder (but the police call it suicide) of the woman of this house, mrs.Smith, and escaping from this place without getting caught by the actual murderer... Best of luck! (it's giving Granny but with javascript and clicking...granny from temu)
+In the house of the Smith's you, their cleaner, get to discover the murder (but the police call it suicide) of the woman of this house, mrs.Smith, and escaping from this place without getting caught. You have to find the code of the exit door by clicking on objects and reading through clues. The mystery takes place in 4 different rooms that you have to explore and click around on objects.
+
+
+![study](image-1.png)
+
+![living room](image-2.png)
+
+![exit hallway](image-3.png)
+
+![attic](image-4.png)
+
+
+have fun <3
