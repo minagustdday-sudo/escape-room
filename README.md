@@ -21,6 +21,10 @@ escape-room/
 -script.js
 --images/
 
+IMAGES ALL FROM OPEN SOURCES:
+www.flaticon.com
+www.magnific.com
+
 
 How to play:
 
