@@ -114,7 +114,11 @@ h2{
     padding: 4px;
     font-size: 13px;
     color: transparent;
-    border: 2px solid black;
+    border: none;
+    background-color: transparent;
+    background-size:contain;
+    background-repeat:no-repeat;
+    background-position:center;
     box-shadow: none;
     z-index: 2;
 }
@@ -122,7 +126,8 @@ h2{
 .spot:hover{
     color:lightyellow;
     text-shadow: 0 1px 4px black;
-    outline: 2px dashed khaki;
+    background-color: transparent;
+    outline: none;
 }
 
 .spot.open{
