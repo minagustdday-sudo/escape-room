@@ -4,7 +4,10 @@ const ITEMS = {
     brassKey: "brass key",
     silverKey: "silver key",
     torch: "flashlight",
-    halfA: "torn half (left)"
+    halfA: "torn half (left)",
+    halfB: "torn half (right)",
+    letter: "mended letter",
+    fuse: "fuse"
 };
 
 const ROOMS = [
@@ -15,13 +18,13 @@ const ROOMS = [
         windowX: 39,
 
         spots: [
-            {id: "shelf", label: "bookshelf", art: "shelf", x:6, y:12, w:24, h:66 },
-            {id: "note", label:"note", art:"note",x: 13, y:34, w:10, h:14},
-            {id:"desk", label: "desk", art: "desk", x:56, y:50, w:36, h:34},
-            {id: "drawer",label:"drawer",art:"drawer", x:64,y:59,w:20,h:14},
-            {id:"key", label:"key", art:"key",x:36,y:86,w:8,h:9},
-            {id:"rug",label:"rug",art:"rug",x:32,y:84,w:24,h:13},
-            {id:"vial",label:"green vial",art:"vial",x:80,y:39,w:7,h:11}
+            {id: "shelf", label: "bookshelf", art: "shelf"},
+            {id: "note", label:"note", art:"note"},
+            {id:"desk", label: "desk", art: "desk"},
+            {id: "drawer",label:"drawer",art:"drawer"},
+            {id:"key", label:"key", art:"key"},
+            {id:"rug",label:"rug",art:"rug"},
+            {id:"vial",label:"green vial",art:"vial"}
         ]
     },
     {
@@ -31,12 +34,12 @@ const ROOMS = [
         windowX: 17,
 
         spots:[
-            {id:"painting", label:"painting", art:"painting", x:36, y:10, w:28, h:32},
-            {id:"cabinet", label:"cabinet", art:"cabinet", x:72, y:32, w:20, h:50},
-            {id:"table", label:"coffee table", art:"table",x:18,y:68,w:36,h:24},
-            {id:"torch", label:"flashlight", art:"torch", x:29,y:61,w:15,h:8},
-            {id:"teacup", label:"teacup",art:"cup",x:45,y:60,w:8,h:9},
-            {id:"chair",label:"armchair",art:"chair",x:2,y:56,w:14,h:30}
+            {id:"painting", label:"painting", art:"painting"},
+            {id:"cabinet", label:"cabinet", art:"cabinet"},
+            {id:"table", label:"coffee table", art:"table"},
+            {id:"torch", label:"flashlight", art:"torch"},
+            {id:"teacup", label:"teacup",art:"cup"},
+            {id:"chair",label:"armchair",art:"chair"}
         ]
     },
     {
@@ -46,15 +49,29 @@ const ROOMS = [
         windowX: 10,
         
         spots: [
-            {id:"corner", label:"Dark corner", art:"corner", x:0, y:45,w:30,h:55},
-            {id:"panel",label:"keypad",art:"panel",x:68,y:40,w:10,h:22},
-            {id:"door",label:"Exit Door", art:"door",x:39,y:14,w:25,h:70}
+            {id:"corner", label:"Dark corner", art:"corner"},
+            {id:"panel",label:"keypad",art:"panel"},
+            {id:"door",label:"Exit Door", art:"door"}
+        ]
+    },
+
+    {
+        name: "Attic",
+        wall:"darkolivegreen",
+        floor:"saddlebrown",
+        windowX: 46,
+
+        spots: [
+            {id:"box", label:"hat box", art:"box"},
+            {id:"trunk",label:"trunk",art:"trunk"},
+            {id:"tin",label:"rat poison",art:"tin"}
         ]
     }
 ];
 
 let state= {room:0, inventory: [], selected: null, entry:"",flags: {} };
 let lastRoom=null;
+let dials= [0,0,0,0,0];
 
 function $(id){
     return document.getElementById(id);
@@ -151,8 +168,13 @@ function handleSpotClick(id){
             tryUnlock("cornerLit","torch","it's so dark in here I can't see even though I have my glasses on..", "You have litten up the sacred words of chalk. DUNNN DUNNNN DUUUUNNNN"+CODE[2]+".");
         }
     }else if(id==="panel"){
+            if(!state.flags.fuseIn){
+                if(!tryUnlock("fuseIn","fuse","bleh it doesn't work without a fuse!", "The keypad has awoken or sum")){
+                    return;
+                }
+            }
             if(state.flags.unlocked){
-                say("unlocked.green!");
+                say("unlocked. GREEN!")
             }else{
                 state.entry = "";
                 $("feedback").textContent= "Enter 4 Digits.";
@@ -165,6 +187,21 @@ function handleSpotClick(id){
             }else{
                 $("win").showModal();
             }
+        }else if(id==="box"){
+            if(state.flags.got_halfB){
+                say("An empty hat box :P");
+            }else {
+                pickUp("halfB");
+                say("you found the right half of the torn letter!");
+            }
+        }else if(id==="trunk"){
+            if(state.flags.trunkOpen){
+                showClue("","Emily's last page...", "My husband brews my tea, each night it tastes more bitter..");
+            }else {
+                $("lock").showModal();
+            }
+        }else if(id==="tin"){
+            showClue("cipher", "dusty tin", "rat poison\nLot 6624\n\nthis isn't even opened...");
         }
     }
 
@@ -187,13 +224,14 @@ function render(){
         if(i === state.room) tab.className = "active";
         tab.onclick = function() {
             state.room = i;
-            say("you have entered... the" + ROOMS[i].name.toLowerCase()+"!");
+            say("you have entered... the " + ROOMS[i].name.toLowerCase()+"!");
             render();
         };
         $("tabs").appendChild(tab);
     }
 
     const scene = $("scene");
+    scene.className = "room-" + room.name.split(" ")[0].toLowerCase();
     scene.style.background="linear-gradient(" + room.wall + " 75%, "+ room.floor +" 75%)";
     scene.innerHTML = "";
 
@@ -232,11 +270,7 @@ function render(){
         buttons.className= "spot "+ spot.art;
         buttons.textContent = spot.label;
         
-        const xPos = (spot.id==="rug" && state.flags.rugMoved) ? 46 : spot.x;
-        buttons.style.left= xPos + "%";
-        buttons.style.top= spot.y + "%";
-        buttons.style.width= spot.w + "%";
-        buttons.style.height= spot.h+ "%";
+        if(spot.id=== "rug" && state.flags.rugMoved) buttons.classList.add("moved");
 
         if((spot.id === "drawer" && state.flags.drawerOpen)||(spot.id==="cabinet" && state.flags.cabinetOpen)|| (spot.id==="door"&& state.flags.unlocked)){
             buttons.classList.add("open");
@@ -264,9 +298,21 @@ for(let j=0; j<state.inventory.length; j++){
     itemButton.textContent = ITEMS[item];
     if(state.selected === item) itemButton.className = "selected";
     itemButton.onclick=function(){
-        state.selected=(state.selected===item) ? null : item;
-        say(state.selected ? ITEMS[item] + "selected. Click to use it." : "Item put away...");
+       if((state.selected === "halfA" && item=== "halfB")||(state.selected==="halfB"&& item==="halfA")){
+        consume("halfA");
+        consume("halfB");
+        pickUp("letter");
+        say("the halves fit...open the letter and READ it.")
         render();
+        return;
+       }
+       state.selected=(state.selected===item) ? null : item;
+       if(item==="letter"){
+        showClue("cipher","mended letter","the attic trunk answers to:\n\n VOEFS");
+       }else{
+        say(state.selected ? ITEMS[item] + " selected. click to use" : "item put awayyyyy....");
+       }
+       render();
     };
     bar.appendChild(itemButton);
     }
@@ -308,4 +354,39 @@ $("closeKeypad").onclick = function(){
 };
 drawKeypad();
 
+function drawDials(){
+    $("dials").innerHTML="";
+    for(let i=0; i<dials.length; i++){
+
+        const b= document.createElement("button");
+
+        b.textContent = String.fromCharCode(65 + dials[i]);
+
+        b.onclick=function(){
+            dials[i] = (dials[i]+1) % 26;
+            drawDials();
+        };
+
+        $("dials").appendChild(b);
+    }
+}
+
+$("tryWord").onclick = function(){
+let guess = "";
+for(let i = 0; i<dials.length;i++){
+    guess+= String.fromCharCode(65 + dials[i]);
+}
+if(guess===WORD){
+    $("lock").close();
+    state.flags.trunkOpen=true;
+    pickUp("fuse");
+    say("the trunk has been opened..fuse..and whats that, oh just a piece of paper. EMILY'S LAST PAGE???");
+    render();
+    showClue("","Emily's last page", "My husband brews my tea, each night it tastes more bitter...");
+}
+};
+$("closeLock").onclick= function(){
+    $("lock").close();
+}
+drawDials();
 render();

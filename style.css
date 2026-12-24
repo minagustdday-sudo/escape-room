@@ -94,6 +94,11 @@ h2{
 
 #scene {
     position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3,1fr);
+    gap:10px;
+    padding:16px;
     width: 100%;
     aspect-ratio: 16/9;
     border: 8px solid saddlebrown;
@@ -102,7 +107,7 @@ h2{
 }
 
 .spot{
-    position:absolute;
+    position:relative;
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -111,6 +116,7 @@ h2{
     color: transparent;
     border: 2px solid black;
     box-shadow: none;
+    z-index: 2;
 }
 
 .spot:hover{
@@ -189,4 +195,16 @@ dialog::backdrop{
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
     margin: 10px 0;
+}
+
+#dials{
+    display: flex;
+    justify-content:center;
+    gap:6px;
+    margin: 12px 0;
+}
+
+#dials button{
+    width: 42px;
+    font-size: 24px;
 }
