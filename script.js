@@ -383,10 +383,59 @@ if(guess===WORD){
     say("the trunk has been opened..fuse..and whats that, oh just a piece of paper. EMILY'S LAST PAGE???");
     render();
     showClue("","Emily's last page", "My husband brews my tea, each night it tastes more bitter...");
+} else {
+    say("BEEEP WRONG. that doesn't unlock the trunk. remember 1 letter less than the given.");
+    $("lock").close();
 }
 };
 $("closeLock").onclick= function(){
     $("lock").close();
 }
+
+function resetGame(){
+    state = {room:0, inventory: [], selected: null, entry:"", flags: {} };
+    dials = [0, 0, 0, 0, 0];
+    drawDials();
+    say("Wake up... oh where are you? you don't know? righttt right, well you're at the Smith's house, murder happened search up!");
+    render();
+}
+$("reset").onclick = resetGame;
+
+
+$("again").onclick = function(){
+    $("win").close();
+    resetGame();
+};
+
 drawDials();
 render();
+
+$("hints").onclick= function(){
+    if(!state.flags.rugMoved){
+        say("Hint: check under the rug in the study");
+    }else if(!state.flags.got_brassKey){
+        say("hint: select the brass key and click the desk drawer in the study");
+    }else if(!state.flags.drawerOpen){
+        say("hint:Select the brass key and open the cabinet in the living room");
+    }else if(!state.flags.cabinetOpen){
+        say("hint: select the silver key and open the cabinet in the living room");
+    }else if(!state.flags.got_torch){
+        say("Hint:Grab the flashlight on the living room coffee table");
+    }else if(!state.flags.cornerLit){
+        say("Hint: Use the flashlight on the dark corner in the exit hallway");
+    }else if(!state.flags.got_halfA){
+        say("hint: check under the cushion of the chair in the living room");
+    }else if(!state.flags.got_halfB){
+        say("hint: look inside the hat box in the attic");
+    }else if(!state.flags.got_letter && !state.flags.trunkOpen){
+        say("hint: select one torn half in your inventory, then click the other one to mend them");
+    }else if(!state.flags.trunkOpen){
+        say("Hint: read the mended letter (VOEFS), shift every letter BACK by 1 and unlock the attic trunk");
+    }else if(!state.flags.fuseIn){
+        say("Hint: select the fuse and click the keypad in the exit hallway");
+    }else if(!state.flags.unlocked){
+        say("hint: enter the 4 digits (painting, cabinet, dark corner, study note)");
+    }else{
+        say("Hint: the door is unlocked! click the exit door to escape");
+    }
+};

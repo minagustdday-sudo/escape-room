@@ -229,6 +229,11 @@ to{ opacity:1;}
     z-index: 3;
 }
 
+.torch:active{
+    transform: translate(45px, -38px);
+    box-shadow: none;
+}
+
 .cup{
     grid-area:table;
     background-image: url("images/cup.png");
@@ -237,6 +242,11 @@ to{ opacity:1;}
     align-self:center;
     transform: translate(5px, -42px);
     z-index: 3;
+}
+
+.cup:active{
+    transform: translate(5px, -42px);
+    box-shadow: none;
 }
 
 .chair{
